@@ -38,16 +38,24 @@ function play
   mpc $MPC_API play
 }
 
+function notify_about_nonexistent_song
+{
+  local song="$1"
+  notify-send "[warning] no song with name '$song' was sound." -i "$HOME/Pictures/other/miky-playing-the-guitar.png"
+}
+
 function get_music_dir_relative_path
 {
   local path_to_song="$1"
   if ! [ -e "$path_to_song" ]; then
-    # first, searching in ~/Music
     # mpd will provide searching in ~/Music by himself
     path_to_song="$(find "${HOME}/Music" -type f -name "$song" -printf '%P\n' 2>/dev/null | head -n1)"
     if [ "$path_to_song" == "" ]; then
-      echo ""
-      exit 1
+      path_to_song="$(find "${HOME}/Music" -type f -name "$song.*" -printf '%P\n' 2>/dev/null | head -n1)"
+      if [ "$path_to_song" == "" ]; then
+        echo ""
+        exit 1
+      fi
     fi
   fi
   echo "${path_to_song#"$HOME/Music/"}"
@@ -57,7 +65,8 @@ function add_song
 {
   home_relative_path_to_song="$(get_music_dir_relative_path "$1")"
   if [ "$home_relative_path_to_song" == "" ]; then
-    echo "No song '$1' was found"
+    echo "[warning] No song '$1' was found"
+    notify_about_nonexistent_song "$1"
   else
     echo "$home_relative_path_to_song"
     mpc $MPC_API add "$home_relative_path_to_song"
