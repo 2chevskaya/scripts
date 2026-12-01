@@ -75,20 +75,19 @@ function add_song
 
 prepare
 
-if [ $# -eq 1 ]; then
-  arg="$1"
-  if [ "${arg##*.}" == "cfg" ]; then
-    order="$arg"
-    songs="$(cat "$order")"
-    for song in $songs; do
-      add_song "$song"
-    done
-  else
-    add_song "$arg"
-  fi
-else
+if [ $# -eq 0 ]; then
   help
   exit 1
+elif [ $# -eq 1 ] && [ "${1##*.}" == "cfg" ]; then
+  songs_order_cfg="$1"
+  songs="$(cat "$songs_order_cfg")"
+  for song in $songs; do
+    add_song "$song"
+  done
+else
+  for song in "$@"; do
+    add_song "$song"
+  done
 fi
 
 repean_on
