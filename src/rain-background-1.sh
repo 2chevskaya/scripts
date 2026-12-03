@@ -1,2 +1,2 @@
-song="$HOME/Music/background/Forest-Maiden-and-Rain.1.mp3"
+song="$HOME/Music/background/Forest-Rain.mp3"
 play-music "$song"
