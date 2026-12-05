@@ -1,0 +1,1 @@
+$VISUAL "$(which "$1")"
